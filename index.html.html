@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ニコラのおはなし</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Hiragino Sans','Meiryo',sans-serif;background:#fff9f0;color:#333;}
+
+nav{background:#fff;border-bottom:3px solid #ffb347;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;}
+.logo{font-size:1.2rem;font-weight:900;background:linear-gradient(135deg,#ff6b9d,#ffb347,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.nav-links a{text-decoration:none;color:#666;font-size:0.85rem;font-weight:600;padding:4px 10px;border-radius:20px;margin-left:4px;cursor:pointer;}
+.nav-links a:hover{background:#fff0f7;color:#ff6b9d;}
+
+/* タブ */
+.tabs{display:flex;background:#fff;border-bottom:2px solid #f3e8ff;padding:0 1.5rem;gap:0;}
+.tab{padding:10px 18px;font-size:0.85rem;font-weight:700;color:#aaa;border-bottom:3px solid transparent;cursor:pointer;margin-bottom:-2px;}
+.tab.active{color:#ff6b9d;border-bottom-color:#ff6b9d;}
+
+/* ヒーロー */
+.hero{position:relative;overflow:hidden;text-align:center;}
+.hero-img{width:100%;height:380px;object-fit:cover;object-position:center 30%;display:block;}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.05),rgba(0,0,0,0.55));display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:2rem;}
+.hero-overlay h1{font-size:2.4rem;font-weight:900;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,0.4);margin-bottom:0.3rem;}
+.hero-overlay p{color:rgba(255,255,255,0.9);font-size:1rem;margin-bottom:1rem;}
+.hero-badge{background:linear-gradient(135deg,#ff6b9d,#ffb347);color:#fff;border-radius:30px;padding:7px 22px;font-size:0.88rem;font-weight:700;}
+.hero-placeholder{width:100%;height:380px;background:linear-gradient(135deg,#ffb347,#ff6b9d);display:flex;align-items:center;justify-content:center;font-size:8rem;}
+
+/* セクション */
+.section{padding:2rem 1.5rem;max-width:980px;margin:0 auto;}
+.sec-title{text-align:center;font-size:1.4rem;font-weight:900;margin-bottom:1.5rem;}
+.sec-title span{background:linear-gradient(135deg,#ff6b9d,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sec-title::after{content:'';display:block;width:50px;height:4px;background:linear-gradient(135deg,#ff6b9d,#ffb347);border-radius:2px;margin:.4rem auto 0;}
+
+/* 写真グリッド */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+@media(min-width:600px){.photo-grid{grid-template-columns:repeat(4,1fr);}}
+.photo-item{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;cursor:pointer;}
+.photo-item img{width:100%;height:100%;object-fit:cover;transition:transform 0.25s;}
+.photo-item:hover img{transform:scale(1.07);}
+.photo-del{position:absolute;top:4px;right:4px;background:rgba(255,0,0,0.7);color:#fff;border:none;border-radius:50%;width:24px;height:24px;font-size:0.75rem;cursor:pointer;display:none;}
+.photo-item:hover .photo-del{display:block;}
+.add-photo-btn{aspect-ratio:1;border-radius:12px;border:2px dashed #ff6b9d;background:#fff0f7;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#ff6b9d;font-size:0.8rem;font-weight:700;gap:4px;}
+.add-photo-btn span{font-size:2rem;}
+
+/* ストーリーカード */
+.stories-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.2rem;}
+.story-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.08);cursor:pointer;border:2px solid transparent;transition:transform 0.3s,box-shadow 0.3s;}
+.story-card:hover{transform:translateY(-5px);box-shadow:0 10px 32px rgba(0,0,0,0.14);border-color:#ff6b9d;}
+.card-thumb{height:150px;overflow:hidden;background:linear-gradient(135deg,#ffb347,#ff6b9d);display:flex;align-items:center;justify-content:center;font-size:3.5rem;}
+.card-thumb img{width:100%;height:100%;object-fit:cover;}
+.card-body{padding:1rem 1.2rem;}
+.card-tag{display:inline-block;font-size:0.7rem;font-weight:700;border-radius:10px;padding:2px 9px;margin-bottom:0.4rem;}
+.card-body h3{font-size:1rem;font-weight:800;margin-bottom:0.3rem;}
+.card-body p{font-size:0.82rem;color:#888;line-height:1.6;}
+.card-meta{display:flex;justify-content:space-between;align-items:center;margin-top:0.7rem;font-size:0.76rem;color:#bbb;}
+.read-btn{background:linear-gradient(135deg,#ff6b9d,#a78bfa);color:#fff;border:none;border-radius:13px;padding:4px 13px;font-size:0.76rem;font-weight:700;cursor:pointer;}
+.add-story-btn{background:linear-gradient(135deg,#ff6b9d,#a78bfa);color:#fff;border:none;border-radius:20px;padding:10px 24px;font-size:0.9rem;font-weight:700;cursor:pointer;display:block;margin:1.5rem auto 0;}
+
+/* プロフィール */
+.profile-card{background:linear-gradient(135deg,#fff0f7,#fffbe6);border-radius:20px;padding:1.5rem;box-shadow:0 4px 16px rgba(255,107,157,0.12);}
+.profile-top{display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1.2rem;}
+.profile-avatar{width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 4px 16px rgba(255,107,157,0.3);flex-shrink:0;}
+.profile-avatar-placeholder{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,#ffb347,#ff6b9d);display:flex;align-items:center;justify-content:center;font-size:3.5rem;flex-shrink:0;}
+.profile-info h3{font-size:1.3rem;font-weight:900;margin-bottom:2px;}
+.profile-info .nickname{font-size:0.8rem;color:#aaa;font-weight:600;}
+.origin-badge{background:#f5f0ff;border-radius:10px;padding:6px 12px;font-size:0.8rem;color:#a78bfa;font-weight:700;margin:0.5rem 0;display:inline-block;}
+.profile-info p{font-size:0.88rem;color:#666;line-height:1.7;margin-top:0.4rem;}
+.ptags{display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.7rem;}
+.ptag{background:#fff;border-radius:13px;padding:3px 11px;font-size:0.75rem;font-weight:700;border:2px solid;}
+
+/* 家族カード */
+.family-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:0.6rem;margin-top:0;}
+.fam-card{text-align:center;background:#fff;border-radius:14px;padding:0.8rem 0.4rem;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.fam-icon{font-size:2rem;margin-bottom:4px;}
+.fam-name{font-weight:800;font-size:0.85rem;color:#333;}
+.fam-role{font-size:0.72rem;color:#aaa;}
+
+/* モーダル共通 */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center;padding:1rem;}
+.overlay.open{display:flex;}
+.modal{background:#fff;border-radius:22px;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;padding:1.8rem;position:relative;}
+.modal-close{position:absolute;top:1rem;right:1rem;background:#f3f3f3;border:none;border-radius:50%;width:30px;height:30px;font-size:1rem;cursor:pointer;}
+.modal-hero-img{width:100%;height:180px;object-fit:cover;border-radius:12px;margin-bottom:1rem;}
+.modal h2{font-size:1.3rem;font-weight:900;margin-bottom:0.2rem;}
+.modal .meta{font-size:0.78rem;color:#aaa;margin-bottom:1rem;}
+.modal-content{font-size:0.92rem;line-height:1.9;color:#444;}
+.modal-content p{margin-bottom:0.9rem;}
+
+/* フォーム */
+.form-group{margin-bottom:1rem;}
+.form-group label{display:block;font-size:0.82rem;font-weight:700;color:#666;margin-bottom:4px;}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:9px 12px;border:2px solid #f0e0ff;border-radius:12px;font-size:0.9rem;font-family:inherit;outline:none;transition:border-color 0.2s;}
+.form-group input:focus,.form-group textarea:focus{border-color:#ff6b9d;}
+.form-group textarea{min-height:140px;resize:vertical;}
+.form-row{display:flex;gap:0.8rem;}
+.form-row .form-group{flex:1;}
+.submit-btn{background:linear-gradient(135deg,#ff6b9d,#a78bfa);color:#fff;border:none;border-radius:16px;padding:11px 28px;font-size:0.92rem;font-weight:700;cursor:pointer;width:100%;margin-top:0.5rem;}
+.img-preview{width:100%;height:120px;object-fit:cover;border-radius:10px;margin-top:6px;}
+.upload-label{display:flex;align-items:center;gap:8px;background:#fff0f7;border:2px dashed #ff6b9d;border-radius:12px;padding:10px 14px;cursor:pointer;color:#ff6b9d;font-size:0.85rem;font-weight:700;}
+
+/* ライトボックス */
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:300;align-items:center;justify-content:center;}
+.lightbox.open{display:flex;}
+.lightbox img{max-width:92vw;max-height:90vh;border-radius:14px;object-fit:contain;}
+.lb-close{position:absolute;top:1rem;right:1.2rem;color:#fff;font-size:1.8rem;cursor:pointer;background:rgba(255,255,255,0.15);border:none;border-radius:50%;width:40px;height:40px;}
+
+/* ローディング */
+.loading{text-align:center;padding:3rem;color:#ccc;font-size:1rem;}
+
+footer{text-align:center;padding:1.8rem;background:linear-gradient(135deg,#ff6b9d22,#a78bfa22);font-size:0.82rem;color:#aaa;border-top:2px dashed #ffb347;margin-top:2rem;}
+footer span{color:#ff6b9d;font-weight:700;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🐩 ニコラのおはなし</div>
+  <div class="nav-links">
+    <a onclick="go('gallery')">写真</a>
+    <a onclick="go('stories')">おはなし</a>
+    <a onclick="go('profile')">プロフィール</a>
+  </div>
+</nav>
+
+<!-- ヒーロー -->
+<div class="hero" id="heroArea">
+  <div class="hero-placeholder">🐩</div>
+  <div class="hero-overlay">
+    <h1>ニコラのおはなし</h1>
+    <p>トイプードルのニコラが語る、毎日のぼうけん。</p>
+    <span class="hero-badge">✨ 新しいおはなし、公開中！</span>
+  </div>
+</div>
+
+<!-- 写真ギャラリー -->
+<div class="section" id="gallery">
+  <h2 class="sec-title"><span>📸 ニコラのアルバム</span></h2>
+  <div class="photo-grid" id="photoGrid">
+    <div class="loading">写真を読み込み中…</div>
+  </div>
+</div>
+
+<!-- おはなし -->
+<div class="section" id="stories">
+  <h2 class="sec-title"><span>📖 おはなし一覧</span></h2>
+  <div class="stories-grid" id="storiesGrid">
+    <div class="loading">おはなしを読み込み中…</div>
+  </div>
+  <button class="add-story-btn" onclick="openStoryForm()">＋ 新しいおはなしを追加</button>
+</div>
+
+<!-- プロフィール -->
+<div class="section" id="profile">
+  <h2 class="sec-title"><span>🐾 ニコラについて</span></h2>
+  <div class="profile-card">
+    <div class="profile-top">
+      <div class="profile-avatar-placeholder" id="profileAvatarWrap">🐩</div>
+      <div class="profile-info">
+        <h3>Nikolaschka（ニコラシカ）</h3>
+        <div class="nickname">通称：ニコラ</div>
+        <div class="origin-badge">🥃 名前の由来：ブランデーカクテル「Nikolaschka」の琥珀色がぼくの毛色にそっくりだったから</div>
+        <p>ふわふわの巻き毛が自慢のトイプードルです。家族のことが大好きで、毎日たくさんのぼうけんをしています。ぼくの目線から見た日常をおはなしにしています。</p>
+        <div class="ptags">
+          <span class="ptag" style="color:#ff6b9d;border-color:#ff6b9d;">🏠 埼玉在住</span>
+          <span class="ptag" style="color:#ffb347;border-color:#ffb347;">🎾 散歩大好き</span>
+          <span class="ptag" style="color:#a78bfa;border-color:#a78bfa;">😴 昼寝の達人</span>
+          <span class="ptag" style="color:#34d399;border-color:#34d399;">🍐 おやつ収集家</span>
+        </div>
+      </div>
+    </div>
+    <div style="background:#fff;border-radius:14px;padding:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+      <p style="font-size:0.82rem;font-weight:800;color:#ff6b9d;margin-bottom:0.7rem;">👨‍👩‍👧‍👦 ぼくの家族</p>
+      <div class="family-grid">
+        <div class="fam-card"><div class="fam-icon">👴</div><div class="fam-name">Jiiji</div><div class="fam-role">じいじ・80歳</div></div>
+        <div class="fam-card"><div class="fam-icon">👵</div><div class="fam-name">Baaba</div><div class="fam-role">ばあば・80歳</div></div>
+        <div class="fam-card"><div class="fam-icon">👨</div><div class="fam-name">Haru</div><div class="fam-role">お父さん・60歳</div></div>
+        <div class="fam-card"><div class="fam-icon">👩</div><div class="fam-name">Yuko</div><div class="fam-role">お母さん・55歳</div></div>
+        <div class="fam-card"><div class="fam-icon">👩‍🦱</div><div class="fam-name">Yuri</div><div class="fam-role">お姉ちゃん・25歳</div></div>
+        <div class="fam-card"><div class="fam-icon">👦</div><div class="fam-name">Ryo</div><div class="fam-role">お兄ちゃん・18歳</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer><p>made with ❤️ by <span>ニコラ</span> & ハルヒサ</p><p style="margin-top:3px">© 2025 ニコラのおはなし</p></footer>
+
+<!-- 写真追加モーダル -->
+<div class="overlay" id="photoOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeOverlay('photoOverlay')">✕</button>
+    <h2 style="margin-bottom:1rem">📸 写真を追加</h2>
+    <div class="form-group">
+      <label class="upload-label" for="photoFile">📂 写真を選ぶ（複数OK）</label>
+      <input type="file" id="photoFile" accept="image/*" multiple style="display:none" onchange="previewPhotos(this)">
+    </div>
+    <div id="photoPreviewArea" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:1rem;"></div>
+    <button class="submit-btn" onclick="savePhotos()">追加する</button>
+  </div>
+</div>
+
+<!-- おはなし追加モーダル -->
+<div class="overlay" id="storyOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeOverlay('storyOverlay')">✕</button>
+    <h2 style="margin-bottom:1rem">✏️ おはなしを追加</h2>
+    <div class="form-group">
+      <label>タイトル</label>
+      <input id="sTitle" placeholder="例：はじめてのお風呂">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>タグ</label>
+        <select id="sTag">
+          <option>日常</option><option>ぼうけん</option><option>家族</option>
+          <option>ドキドキ</option><option>気持ち</option><option>グルメ</option><option>つぶやき</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>日付</label>
+        <input id="sDate" placeholder="例：2025年6月">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>あらすじ（一言）</label>
+      <input id="sDesc" placeholder="例：はじめてのお風呂で大変なことに…">
+    </div>
+    <div class="form-group">
+      <label>本文（段落は空行で区切ってください）</label>
+      <textarea id="sContent" placeholder="ここにおはなしを書いてください…"></textarea>
+    </div>
+    <div class="form-group">
+      <label>サムネイル写真（任意）</label>
+      <label class="upload-label" for="storyImg">📂 写真を選ぶ</label>
+      <input type="file" id="storyImg" accept="image/*" style="display:none" onchange="previewStoryImg(this)">
+      <img id="storyImgPreview" style="display:none;width:100%;height:120px;object-fit:cover;border-radius:10px;margin-top:6px;">
+    </div>
+    <button class="submit-btn" onclick="saveStory()">投稿する</button>
+  </div>
+</div>
+
+<!-- ストーリー読むモーダル -->
+<div class="overlay" id="readOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeOverlay('readOverlay')">✕</button>
+    <img id="rImg" class="modal-hero-img" style="display:none">
+    <h2 id="rTitle"></h2>
+    <p class="meta" id="rMeta"></p>
+    <div class="modal-content" id="rContent"></div>
+    <button onclick="deleteStory()" style="margin-top:1rem;background:#fee2e2;color:#ef4444;border:none;border-radius:12px;padding:7px 18px;font-size:0.8rem;font-weight:700;cursor:pointer;">🗑 このおはなしを削除</button>
+  </div>
+</div>
+
+<!-- ライトボックス -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" onclick="closeLB()">✕</button>
+  <img id="lbImg" src="" alt="">
+</div>
+
+<script>
+// ====== ストレージ ======
+const PHOTOS_KEY = 'nikola_photos';
+const STORIES_KEY = 'nikola_stories';
+
+async function loadPhotos() {
+  try { const r = await window.storage.get(PHOTOS_KEY); return r ? JSON.parse(r.value) : []; }
+  catch { return []; }
+}
+async function savePhotosData(arr) {
+  try { await window.storage.set(PHOTOS_KEY, JSON.stringify(arr)); } catch(e) { alert('保存に失敗しました: '+e); }
+}
+async function loadStories() {
+  try { const r = await window.storage.get(STORIES_KEY); return r ? JSON.parse(r.value) : defaultStories(); }
+  catch { return defaultStories(); }
+}
+async function saveStoriesData(arr) {
+  try { await window.storage.set(STORIES_KEY, JSON.stringify(arr)); } catch(e) { alert('保存に失敗しました: '+e); }
+}
+
+function defaultStories() {
+  return [
+    { id:'s1', title:'げんかんでのひみつ', tag:'日常', date:'2025年1月', desc:'散歩に行く前に、ちょっとした事件が起きてしまった…', img:'', content:`ニコラは、玄関へと続く扉の前でそわそわと落ち着かない様子だった。尻尾は力なく垂れ下がり、耳もいつもより少しばかり後ろに引かれている。\n\n飼い主であるハルヒサは、そんなニコラの様子に首を傾げた。「どうした、ニコラ？ 散歩に行きたいのか？」\n\nニコラは小さく「クーン」と鳴いたが、扉に近づこうとはしない。すると突然、ニコラはブルブルと体を震わせ、その場に小さな塊を残した。ハルヒサは思わず吹き出した。「ニコラ、まさか……緊張してお漏らししちゃったのか？」\n\nニコラは、バツが悪そうに目をそらし、ハルヒサの足元に体を擦り寄せた。「大丈夫だよ、ニコラ。気にすることないさ。でも、次はちゃんと教えてくれよな。」\n\n玄関の扉の前での奇妙なモジモジは、散歩への期待と、ちょっとした生理現象との間で揺れ動く、ニコラなりの葛藤だったのだ。` },
+    { id:'s2', title:'なしのかけらとぼく', tag:'ドキドキ', date:'2025年2月', desc:'梨のにおいにつられて…大変なことになってしまった。', img:'', content:`ある日の午後、ハルヒサがキッチンで梨を剥いていた。甘く爽やかな香りが部屋中に広がり、ニコラはしっぽをブンブン振りながらハルヒサの足元にまとわりついた。\n\n「ニコラ、待っててね。ちゃんとおやつあげるから」\n\nそのとき、梨のかけらが不意に手から滑り落ち、ニコラはすぐに飛びついて口に含んでしまった。次の瞬間、ニコラは「フガフガ」と苦しそうに喉を鳴らし始めた。梨が喉に詰まったのだ。\n\nハルヒサは慌ててニコラを抱き上げ、車に飛び乗った。病院に着くと、すぐに処置室へ。数十分後、獣医が「無事に取れましたよ。もう少し遅かったら危なかったかもしれません」と言った。\n\n麻酔から覚めたニコラは、ハルヒサの顔を見ると安心したように小さく尻尾を振った。あの日の出来事は、ハルヒサとニコラの絆を、より一層深いものにしたのだった。` },
+  ];
+}
+
+// ====== 描画 ======
+let photos = [];
+let stories = [];
+let currentStoryId = null;
+let pendingPhotoFiles = [];
+let pendingStoryImgData = null;
+
+async function init() {
+  photos = await loadPhotos();
+  stories = await loadStories();
+  renderHero();
+  renderGallery();
+  renderStories();
+}
+
+function renderHero() {
+  const heroArea = document.getElementById('heroArea');
+  if (photos.length > 0) {
+    heroArea.innerHTML = `<img class="hero-img" src="${photos[photos.length-1].data}" alt="ニコラ">
+    <div class="hero-overlay">
+      <h1>ニコラのおはなし</h1>
+      <p>トイプードルのニコラが語る、毎日のぼうけん。</p>
+      <span class="hero-badge">✨ 新しいおはなし、公開中！</span>
+    </div>`;
+  }
+}
+
+function renderGallery() {
+  const grid = document.getElementById('photoGrid');
+  grid.innerHTML = '';
+  photos.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'photo-item';
+    div.innerHTML = `<img src="${p.data}" alt="ニコラ" onclick="openLB('${p.data}')">
+      <button class="photo-del" onclick="deletePhoto(${i},event)">✕</button>`;
+    grid.appendChild(div);
+  });
+  // 追加ボタン
+  const addBtn = document.createElement('div');
+  addBtn.className = 'add-photo-btn';
+  addBtn.innerHTML = `<span>📷</span>写真を追加`;
+  addBtn.onclick = () => document.getElementById('photoOverlay').classList.add('open');
+  grid.appendChild(addBtn);
+}
+
+const tagColors = { '日常':'#f97316', 'ぼうけん':'#16a34a', '家族':'#9333ea', 'ドキドキ':'#16a34a', '気持ち':'#2563eb', 'グルメ':'#ea580c', 'つぶやき':'#ca8a04' };
+const tagBgs   = { '日常':'#fff7ed', 'ぼうけん':'#f0fdf4', '家族':'#fdf4ff', 'ドキドキ':'#f0fdf4', '気持ち':'#eff6ff', 'グルメ':'#fff7ed', 'つぶやき':'#fefce8' };
+
+function renderStories() {
+  const grid = document.getElementById('storiesGrid');
+  grid.innerHTML = '';
+  if (stories.length === 0) { grid.innerHTML = '<p style="text-align:center;color:#ccc;">まだおはなしがありません</p>'; return; }
+  stories.forEach(s => {
+    const tc = tagColors[s.tag] || '#888';
+    const tb = tagBgs[s.tag] || '#f9f9f9';
+    const card = document.createElement('div');
+    card.className = 'story-card';
+    const thumb = s.img
+      ? `<img src="${s.img}" alt="${s.title}">`
+      : `<span>📖</span>`;
+    card.innerHTML = `
+      <div class="card-thumb">${thumb}</div>
+      <div class="card-body">
+        <span class="card-tag" style="color:${tc};background:${tb}">${s.tag}</span>
+        <h3>${s.title}</h3>
+        <p>${s.desc}</p>
+        <div class="card-meta">
+          <span>${s.date}</span>
+          <button class="read-btn" onclick="readStory('${s.id}')">読む →</button>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ====== 写真 ======
+function previewPhotos(input) {
+  pendingPhotoFiles = [];
+  const area = document.getElementById('photoPreviewArea');
+  area.innerHTML = '';
+  Array.from(input.files).forEach(f => {
+    const r = new FileReader();
+    r.onload = ev => {
+      pendingPhotoFiles.push(ev.target.result);
+      const img = document.createElement('img');
+      img.src = ev.target.result;
+      img.style = 'width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;';
+      area.appendChild(img);
+    };
+    r.readAsDataURL(f);
+  });
+}
+
+async function savePhotos() {
+  if (pendingPhotoFiles.length === 0) { alert('写真を選んでください'); return; }
+  pendingPhotoFiles.forEach(d => photos.push({ data: d }));
+  await savePhotosData(photos);
+  renderHero();
+  renderGallery();
+  closeOverlay('photoOverlay');
+  document.getElementById('photoPreviewArea').innerHTML = '';
+  pendingPhotoFiles = [];
+}
+
+async function deletePhoto(i, e) {
+  e.stopPropagation();
+  if (!confirm('この写真を削除しますか？')) return;
+  photos.splice(i, 1);
+  await savePhotosData(photos);
+  renderHero();
+  renderGallery();
+}
+
+// ====== おはなし ======
+function openStoryForm() { document.getElementById('storyOverlay').classList.add('open'); }
+
+function previewStoryImg(input) {
+  const f = input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    pendingStoryImgData = ev.target.result;
+    const prev = document.getElementById('storyImgPreview');
+    prev.src = ev.target.result;
+    prev.style.display = 'block';
+  };
+  r.readAsDataURL(f);
+}
+
+async function saveStory() {
+  const title = document.getElementById('sTitle').value.trim();
+  const content = document.getElementById('sContent').value.trim();
+  if (!title || !content) { alert('タイトルと本文を入力してください'); return; }
+  const s = {
+    id: 's'+Date.now(),
+    title,
+    tag: document.getElementById('sTag').value,
+    date: document.getElementById('sDate').value || '2025年',
+    desc: document.getElementById('sDesc').value || title,
+    img: pendingStoryImgData || '',
+    content,
+  };
+  stories.unshift(s);
+  await saveStoriesData(stories);
+  renderStories();
+  closeOverlay('storyOverlay');
+  // リセット
+  ['sTitle','sDesc','sDate','sContent'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('storyImgPreview').style.display = 'none';
+  pendingStoryImgData = null;
+}
+
+function readStory(id) {
+  currentStoryId = id;
+  const s = stories.find(x => x.id === id);
+  if (!s) return;
+  const rImg = document.getElementById('rImg');
+  if (s.img) { rImg.src = s.img; rImg.style.display = 'block'; } else { rImg.style.display = 'none'; }
+  document.getElementById('rTitle').textContent = s.title;
+  document.getElementById('rMeta').textContent = `${s.tag} · ${s.date}`;
+  document.getElementById('rContent').innerHTML = s.content.split(/\n\n+/).map(p => `<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+  document.getElementById('readOverlay').classList.add('open');
+}
+
+async function deleteStory() {
+  if (!confirm('このおはなしを削除しますか？')) return;
+  stories = stories.filter(s => s.id !== currentStoryId);
+  await saveStoriesData(stories);
+  renderStories();
+  closeOverlay('readOverlay');
+}
+
+// ====== ユーティリティ ======
+function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+
+function openLB(src) { document.getElementById('lbImg').src = src; document.getElementById('lightbox').classList.add('open'); }
+function closeLB() { document.getElementById('lightbox').classList.remove('open'); }
+document.getElementById('lightbox').addEventListener('click', e => { if(e.target===document.getElementById('lightbox')) closeLB(); });
+
+function go(id) { document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+
+init();
+</script>
+</body>
+</html>
